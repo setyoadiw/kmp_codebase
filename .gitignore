@@ -1,12 +1,30 @@
-*.iml
-.gradle
-.idea
+```
+# Flutter/Dart
+.dart_tool/
+.build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+
+# Generated code
+*.freezed.dart
+*.g.dart
+
+# Dependencies
+vendor/
+.packages
+
+# Environment
+.env
+.env.local
+.env.*
+
+# Logs
+*.log
+**/logs
+
+# OS generated files
 .DS_Store
-build
-captures
-.externalNativeBuild
-.cxx
-local.properties
-xcuserdata
-.kotlin
-composeApp/schemas
+Thumbs.db
+```
