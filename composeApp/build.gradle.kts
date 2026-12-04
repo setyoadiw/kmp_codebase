@@ -1,5 +1,6 @@
 import com.android.build.api.dsl.androidLibrary
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -11,6 +12,33 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+}
+
+val newsApiKey: String = rootProject.file("local.properties")
+    .takeIf { it.exists() }
+    ?.let { file -> Properties().apply { file.inputStream().use { load(it) } } }
+    ?.getProperty("NEWS_API_KEY")
+    .orEmpty()
+
+val generateApiConfig = tasks.register("generateApiConfig") {
+    val outputDir = layout.buildDirectory.dir("generated/apiConfig/commonMain/kotlin")
+    val apiKey = newsApiKey
+    inputs.property("newsApiKey", apiKey)
+    outputs.dir(outputDir)
+    doLast {
+        val file = outputDir.get()
+            .file("com/setyo/mycmpapplication/core/config/ApiConfig.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |package com.setyo.mycmpapplication.core.config
+            |
+            |internal object ApiConfig {
+            |    const val NEWS_API_KEY: String = "$apiKey"
+            |}
+            |""".trimMargin()
+        )
+    }
 }
 
 kotlin {
@@ -76,6 +104,9 @@ kotlin {
     }
     
     sourceSets {
+        commonMain {
+            kotlin.srcDir(generateApiConfig)
+        }
         commonMain.dependencies {
             implementation(compose.runtime)
             implementation(compose.foundation)

@@ -23,7 +23,7 @@ kotlinSerialization = "1.9.0"
 koin = "4.1.0"
 ksp = "2.2.0-2.0.2"
 ktor = "3.2.2"
-navigationCompose = "2.8.0-alpha13"
+navigationCompose = "2.9.0-beta03"
 room = "2.7.2"
 sqlite = "2.5.2"
 
@@ -107,7 +107,6 @@ ktor = [
 coil = [
     "coil-compose",
     "coil-compose-core",
-    "coil-network-ktor2",
     "coil-network-ktor3",
     "coil-mp"
 ]

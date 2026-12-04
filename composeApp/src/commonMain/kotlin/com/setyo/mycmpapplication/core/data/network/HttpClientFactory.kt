@@ -1,8 +1,8 @@
 package com.setyo.mycmpapplication.core.data.network
 
 import io.ktor.client.HttpClient
+import com.setyo.mycmpapplication.core.config.ApiConfig
 import io.ktor.client.engine.HttpClientEngine
-import io.ktor.client.plugins.DefaultRequest
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
@@ -10,15 +10,14 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.header
-import io.ktor.http.ContentType
 import io.ktor.http.URLProtocol
-import io.ktor.http.contentType
-import io.ktor.http.encodedPath
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 
 object HttpClientFactory {
+
+    private const val API_KEY_HEADER = "X-Api-Key"
 
     fun create(engine: HttpClientEngine): HttpClient {
         return HttpClient(engine) {
@@ -42,12 +41,10 @@ object HttpClientFactory {
                     }
                 }
                 level = LogLevel.ALL
+                sanitizeHeader { it == API_KEY_HEADER }
             }
             defaultRequest {
-                contentType(ContentType.Application.Json)
-            }
-            install(DefaultRequest) {
-                header("Authorization", "api-key")
+                header(API_KEY_HEADER, ApiConfig.NEWS_API_KEY)
                 url {
                     protocol = URLProtocol.HTTPS
                     host = "newsapi.org"

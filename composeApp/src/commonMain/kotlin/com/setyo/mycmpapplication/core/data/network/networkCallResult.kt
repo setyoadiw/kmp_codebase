@@ -6,6 +6,7 @@ import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.statement.HttpResponse
 import io.ktor.util.network.UnresolvedAddressException
 import io.ktor.util.reflect.typeInfo
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
 
@@ -26,7 +27,8 @@ suspend inline fun <reified T> handleHttpResponse(response: HttpResponse): ApiRe
         in 200..299 -> {
             parseBody<T>(response)
         }
-        408 -> ApiResult.Failure(ErrorType.Remote.REQUEST_TIMEOUT)
+        401, 403 -> ApiResult.Failure(ErrorType.Remote.UNAUTHORIZED)
+        408 ->ApiResult.Failure(ErrorType.Remote.REQUEST_TIMEOUT)
         429 -> ApiResult.Failure(ErrorType.Remote.TOO_MANY_REQUESTS)
         in 500..599 -> ApiResult.Failure(ErrorType.Remote.SERVER)
         else -> ApiResult.Failure(ErrorType.Remote.UNKNOWN)
@@ -50,7 +52,7 @@ suspend fun <T> handleException(e: Exception): ApiResult<T> {
         is SocketTimeoutException -> ApiResult.Failure(ErrorType.Remote.REQUEST_TIMEOUT)
         is UnresolvedAddressException -> ApiResult.Failure(ErrorType.Remote.NO_INTERNET)
         else -> {
-            coroutineContext.ensureActive()
+            currentCoroutineContext().ensureActive()
             ApiResult.Failure(
                 when (e) {
                     else -> ErrorType.Remote.UNKNOWN
